@@ -1,0 +1,21 @@
+<?php
+declare(strict_types=1);
+function json_response(array $data,int $status=200): never {
+ http_response_code($status); header('Content-Type: application/json; charset=utf-8');
+ echo json_encode($data,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE); exit;
+}
+function require_auth(): int {
+ if (empty($_SESSION['user_id'])) json_response(['error'=>'Unauthenticated'],401);
+ return (int)$_SESSION['user_id'];
+}
+function request_json(): array {
+ $v=json_decode(file_get_contents('php://input')?:'{}',true); return is_array($v)?$v:[];
+}
+function csrf_token(): string {
+ if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token']=bin2hex(random_bytes(32));
+ return $_SESSION['csrf_token'];
+}
+function require_csrf(): void {
+ $v=$_SERVER['HTTP_X_CSRF_TOKEN']??'';
+ if (!$v || !hash_equals(csrf_token(),$v)) json_response(['error'=>'Invalid CSRF token'],419);
+}

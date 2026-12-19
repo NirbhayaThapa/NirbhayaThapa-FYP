@@ -1,0 +1,356 @@
+
+/* ==============================
+   GENERAL STYLES
+============================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f5f7fb;
+    color: #20283a;
+    font: 15px/1.5 system-ui, Segoe UI, sans-serif;
+}
+
+a {
+    color: #315bd6;
+    text-decoration: none;
+}
+
+/* ==============================
+   NAVIGATION BAR
+============================== */
+
+.topbar {
+    height: 64px;
+    background: white;
+    border-bottom: 1px solid #e4e8f0;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 max(16px, calc((100% - 1080px)/2));
+    justify-content: space-between;
+}
+
+.brand {
+    font-weight: 800;
+    font-size: 20px;
+    color: #17213a;
+}
+
+/* ==============================
+   MAIN CONTAINER
+============================== */
+
+.container {
+    max-width: 1000px;
+    margin: 46px auto;
+    padding: 0 22px;
+}
+
+.heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+h1 {
+    font-size: 30px;
+    margin: 0 0 5px;
+}
+
+.muted {
+    color: #768096;
+}
+
+.small {
+    font-size: 13px;
+}
+
+/* ==============================
+   BUTTONS
+============================== */
+
+.primary,
+button {
+    border: 1px solid #d8deea;
+    background: white;
+    color: #26334d;
+    border-radius: 9px;
+    padding: 10px 15px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.primary {
+    background: #315bd6;
+    color: white;
+    border-color: #315bd6;
+}
+
+.primary:hover {
+    background: #2449b5;
+}
+
+/* ==============================
+   NOTIFICATIONS
+============================== */
+
+.notice {
+    padding: 11px 14px;
+    border-radius: 9px;
+    margin: 18px 0;
+    background: #eef2fa;
+    color: #33415d;
+}
+
+.notice.error {
+    background: #fff0f0;
+    color: #a52c2c;
+}
+
+.notice.success {
+    background: #eaf8ef;
+    color: #21663b;
+}
+
+.notice.warning {
+    background: #fff5df;
+    color: #805b0c;
+}
+
+/* ==============================
+   TOOLBAR
+============================== */
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 20px 0;
+}
+
+/* ==============================
+   DOCUMENT LIST
+============================== */
+
+.doc-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+.doc-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px;
+    background: white;
+    border: 1px solid #e4e8f0;
+    border-radius: 12px;
+    color: #26334d;
+    min-height: 100px;
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.doc-card:hover {
+    box-shadow: 0 5px 18px #24345a12;
+    transform: translateY(-2px);
+}
+
+.doc-card-link {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    color: #26334d;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.doc-card-link strong {
+    font-size: 16px;
+}
+
+.doc-card small {
+    color: #8790a2;
+    font-size: 13px;
+}
+
+/* ==============================
+   DELETE DOCUMENT BUTTON
+============================== */
+
+.delete-document {
+    background: #fff0f0;
+    color: #dc3545;
+    border: 1px solid #f5c2c7;
+    border-radius: 7px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: 0.2s;
+}
+
+.delete-document:hover {
+    background: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+.delete-document:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ==============================
+   LOGIN / REGISTER
+============================== */
+
+.auth-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+}
+
+.auth-card {
+    width: min(420px, 100%);
+    padding: 30px;
+    background: white;
+    border: 1px solid #e4e8f0;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px #24345a12;
+}
+
+.auth-card h1 {
+    font-size: 26px;
+}
+
+.auth-card label {
+    display: block;
+    font-weight: 600;
+    margin: 18px 0;
+}
+
+.auth-card input {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px;
+    border: 1px solid #d8deea;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.auth-card button {
+    width: 100%;
+    margin-top: 8px;
+}
+
+/* ==============================
+   EDITOR
+============================== */
+
+.title-input {
+    flex: 1;
+    max-width: 460px;
+    border: 0;
+    font: 600 17px system-ui;
+    color: #20283a;
+    outline: none;
+}
+
+.status-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+}
+
+.editor-wrap {
+    max-width: 900px;
+    margin: 25px auto;
+    padding: 0 20px;
+}
+
+.editor-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.editor {
+    min-height: 72vh;
+    background: white;
+    border: 1px solid #e1e6ef;
+    border-radius: 12px;
+    padding: 55px max(25px, 8%);
+    font: 17px/1.8 Georgia, serif;
+    outline: none;
+    overflow-wrap: anywhere;
+}
+
+.editor:empty:before {
+    content: attr(data-placeholder);
+    color: #a4abba;
+}
+
+.editor-footer {
+    display: flex;
+    justify-content: space-between;
+    color: #8490a3;
+    font-size: 13px;
+    padding: 12px 4px;
+}
+
+/* ==============================
+   MOBILE RESPONSIVENESS
+============================== */
+
+@media(max-width: 650px) {
+
+    .topbar {
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .title-input {
+        min-width: 60px;
+    }
+
+    .status-area {
+        gap: 7px;
+    }
+
+    .container {
+        margin: 24px auto;
+    }
+
+    .heading-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .editor {
+        padding: 28px 18px;
+    }
+
+    .editor-tools {
+        flex-wrap: wrap;
+    }
+
+    .doc-list {
+        grid-template-columns: 1fr;
+    }
+}
