@@ -1,8 +1,11 @@
-
 (() => {
     const list = document.getElementById('document-list');
     const banner = document.getElementById('offline-banner');
     const status = document.getElementById('sync-status');
+
+    // Search elements.
+    const searchInput = document.getElementById('document-search');
+    const searchMessage = document.getElementById('search-message');
 
     // Prevent multiple sync operations at the same time.
     let syncing = false;
@@ -16,6 +19,41 @@
         banner.className = 'notice ' +
             (navigator.onLine ? 'success' : 'warning');
     }
+
+    // Search existing document cards.
+  
+function searchDocuments() {
+
+    const searchText = searchInput.value
+        .trim()
+        .toLowerCase();
+
+    const cards = list.querySelectorAll('.doc-card');
+
+    let found = 0;
+
+    cards.forEach(card => {
+
+        const titleElement = card.querySelector('strong');
+
+        const documentTitle = titleElement
+            ? titleElement.textContent.trim().toLowerCase()
+            : '';
+
+        const matches = documentTitle.includes(searchText);
+
+        // Display only matching documents.
+        card.style.display = matches ? '' : 'none';
+
+        if (matches) {
+            found++;
+        }
+    });
+
+    // Show or hide the no-results message.
+    searchMessage.style.display = found === 0 ? 'block' : 'none';
+}
+
 
     // Create a new document.
     async function create() {
@@ -154,7 +192,11 @@
     // Load documents from the server and local storage.
     async function load() {
 
-        if (!navigator.onLine) return;
+        if (!navigator.onLine) {
+            // Still allow searching existing offline-visible cards.
+            searchDocuments();
+            return;
+        }
 
         try {
 
@@ -245,6 +287,9 @@
                 list.append(card);
             });
 
+            // Apply current search after loading documents.
+            searchDocuments();
+
         } catch (e) {
             console.error('Could not load documents:', e);
         }
@@ -256,6 +301,9 @@
 
     document.getElementById('sync-now')
         .addEventListener('click', sync);
+
+    // Search event.
+    searchInput.addEventListener('input', searchDocuments);
 
     // Connection events.
     addEventListener('online', () => {

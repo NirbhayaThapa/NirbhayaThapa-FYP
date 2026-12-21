@@ -354,3 +354,32 @@ button {
         grid-template-columns: 1fr;
     }
 }
+
+/* Document Search */
+
+.document-search-container {
+    margin: 25px 0;
+}
+
+#document-search {
+    width: 100%;
+    max-width: 500px;
+    padding: 14px 18px;
+    border: 1px solid #dce1e8;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 16px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+#document-search:focus {
+    border-color: #3563d9;
+    box-shadow: 0 0 0 3px rgba(53, 99, 217, 0.12);
+}
+
+.search-message {
+    padding: 20px;
+    text-align: center;
+    color: #777;
+}
