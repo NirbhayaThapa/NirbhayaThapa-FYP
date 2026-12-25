@@ -1,11 +1,13 @@
+
 (() => {
     const list = document.getElementById('document-list');
     const banner = document.getElementById('offline-banner');
     const status = document.getElementById('sync-status');
 
-    // Search elements.
+    // Search and sorting elements.
     const searchInput = document.getElementById('document-search');
     const searchMessage = document.getElementById('search-message');
+    const sortSelect = document.getElementById('document-sort');
 
     // Prevent multiple sync operations at the same time.
     let syncing = false;
@@ -20,43 +22,80 @@
             (navigator.onLine ? 'success' : 'warning');
     }
 
-    // Search existing document cards.
-  
-function searchDocuments() {
+    // Search documents by title.
+    function searchDocuments() {
 
-    const searchText = searchInput.value
-        .trim()
-        .toLowerCase();
+        const searchText = searchInput.value
+            .trim()
+            .toLowerCase();
 
-    const cards = list.querySelectorAll('.doc-card');
+        const cards = list.querySelectorAll('.doc-card');
 
-    let found = 0;
+        let found = 0;
 
-    cards.forEach(card => {
+        cards.forEach(card => {
 
-        const titleElement = card.querySelector('strong');
+            const titleElement = card.querySelector('strong');
 
-        const documentTitle = titleElement
-            ? titleElement.textContent.trim().toLowerCase()
-            : '';
+            const documentTitle = titleElement
+                ? titleElement.textContent.trim().toLowerCase()
+                : '';
 
-        const matches = documentTitle.includes(searchText);
+            const matches = documentTitle.includes(searchText);
 
-        // Display only matching documents.
-        card.style.display = matches ? '' : 'none';
+            // Display only matching documents.
+            card.style.display = matches ? '' : 'none';
 
-        if (matches) {
-            found++;
-        }
-    });
+            if (matches) {
+                found++;
+            }
+        });
 
-    // Show or hide the no-results message.
-    searchMessage.style.display = found === 0 ? 'block' : 'none';
-}
+        // Display message when no documents match.
+        searchMessage.style.display =
+            found === 0 ? 'block' : 'none';
+    }
 
+    // Sort documents alphabetically.
+    function sortDocuments() {
+
+        const cards = Array.from(
+            list.querySelectorAll('.doc-card')
+        );
+
+        const order = sortSelect.value;
+
+        cards.sort((a, b) => {
+
+            const titleA = a.querySelector('strong')
+                .textContent.trim();
+
+            const titleB = b.querySelector('strong')
+                .textContent.trim();
+
+            const comparison = titleA.localeCompare(
+                titleB,
+                undefined,
+                { sensitivity: 'base' }
+            );
+
+            return order === 'asc'
+                ? comparison
+                : -comparison;
+        });
+
+        // Rearrange document cards.
+        cards.forEach(card => {
+            list.appendChild(card);
+        });
+
+        // Apply search after sorting.
+        searchDocuments();
+    }
 
     // Create a new document.
     async function create() {
+
         const d = {
             localKey: 'new-' + Date.now(),
             id: null,
@@ -73,6 +112,7 @@ function searchDocuments() {
 
     // Synchronise local documents with the server.
     async function sync() {
+
         if (syncing) return;
 
         if (!navigator.onLine) {
@@ -85,6 +125,7 @@ function searchDocuments() {
         status.textContent = 'Syncing…';
 
         try {
+
             const dirtyDocs = await LocalDocs.dirty();
 
             for (const d of dirtyDocs) {
@@ -128,9 +169,11 @@ function searchDocuments() {
             await load();
 
         } catch (e) {
+
             status.textContent = e.message;
 
         } finally {
+
             syncing = false;
         }
     }
@@ -177,7 +220,7 @@ function searchDocuments() {
 
             status.textContent = 'Document deleted successfully.';
 
-            // Refresh the dashboard.
+            // Refresh dashboard.
             await load();
 
         } catch (e) {
@@ -189,12 +232,14 @@ function searchDocuments() {
         }
     }
 
-    // Load documents from the server and local storage.
+    // Load documents from server and local storage.
     async function load() {
 
         if (!navigator.onLine) {
-            // Still allow searching existing offline-visible cards.
-            searchDocuments();
+
+            // Sort and search offline-visible documents.
+            sortDocuments();
+
             return;
         }
 
@@ -274,11 +319,13 @@ function searchDocuments() {
                     deleteButton.textContent = 'Delete';
 
                     deleteButton.addEventListener('click', () => {
+
                         deleteDocument(
                             d.id,
                             d.title || 'Untitled document',
                             deleteButton
                         );
+
                     });
 
                     card.append(deleteButton);
@@ -287,10 +334,11 @@ function searchDocuments() {
                 list.append(card);
             });
 
-            // Apply current search after loading documents.
-            searchDocuments();
+            // Apply sorting and searching after loading.
+            sortDocuments();
 
         } catch (e) {
+
             console.error('Could not load documents:', e);
         }
     }
@@ -305,13 +353,19 @@ function searchDocuments() {
     // Search event.
     searchInput.addEventListener('input', searchDocuments);
 
+    // Sorting event.
+    sortSelect.addEventListener('change', sortDocuments);
+
     // Connection events.
     addEventListener('online', () => {
         connection();
         sync();
     });
 
-    addEventListener('offline', connection);
+    addEventListener('offline', () => {
+        connection();
+        sortDocuments();
+    });
 
     // Initial setup.
     connection();
@@ -320,6 +374,7 @@ function searchDocuments() {
 
     // Register service worker.
     if ('serviceWorker' in navigator) {
+
         navigator.serviceWorker
             .register('sw.js')
             .catch(console.error);

@@ -65,6 +65,12 @@ $csrf = htmlspecialchars(csrf_token(), ENT_QUOTES);
     </div>
 
     <!-- Document Search -->
+  <!-- Document Search -->
+
+
+<div class="document-toolbar">
+
+    <!-- Document Search -->
     <div class="document-search-container">
         <input
             type="search"
@@ -74,6 +80,18 @@ $csrf = htmlspecialchars(csrf_token(), ENT_QUOTES);
             aria-label="Search documents"
         >
     </div>
+
+    <!-- Document Sorting -->
+    <div class="document-sort-container">
+        <label for="document-sort">Sort by:</label>
+
+        <select id="document-sort">
+            <option value="asc">A to Z</option>
+            <option value="desc">Z to A</option>
+        </select>
+    </div>
+
+</div>
 
     <!-- No search results message -->
     <p
