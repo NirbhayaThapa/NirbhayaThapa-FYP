@@ -24,7 +24,7 @@ if (!empty($_SESSION['user_id'])) { header('Location: dashboard.php'); exit; }
         </section>
 
         <div class="hero-image">
-            <img src="assets/img/home.svg" alt="Two people editing the same document">
+            <img src="assets/img/editor.png" alt="Two people editing the same document">
         </div>
     </main>
 </body>
