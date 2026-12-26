@@ -15,22 +15,33 @@
     document.execCommand(command, false, value);
   }
 
-  for (const [id, command] of [['font-family', 'fontName'], ['font-size', 'fontSize']]) {
-    document.getElementById(id).addEventListener('change', e => {
-      if (e.target.value) run(command, e.target.value);
-      e.target.value = '';
-    });
-  }
-  document.getElementById('font-color').addEventListener('change', e => run('foreColor', e.target.value));
+   document.getElementById('font-family').addEventListener('change', e => {
+    if (e.target.value) run('fontName', e.target.value);
+    e.target.value = '';
+  });
 
-  document.getElementById('insert-link').addEventListener('click', () => {
-    let url = (prompt('Link address:') || '').trim();
-    if (!url) return;
-    if (!/^(https?:|mailto:)/i.test(url)) url = 'https://' + url;
-    if (saved && !saved.collapsed) return run('createLink', url);
-    const a = document.createElement('a');
-    a.href = url; a.textContent = url;
-    run('insertHTML', a.outerHTML);
+  // The browser only supports sizes 1-7, so apply 7 and then swap in pixels
+  document.getElementById('font-size').addEventListener('change', e => {
+    const px = e.target.value;
+    e.target.value = '';
+    if (!px || !saved || saved.collapsed) return;
+    const old = new Set(editor.querySelectorAll('font[size="7"]'));
+    document.execCommand('styleWithCSS', false, false);
+    run('fontSize', '7');
+    editor.querySelectorAll('font[size="7"]').forEach(f => {
+      if (old.has(f)) return;
+      f.removeAttribute('size');
+      f.style.fontSize = px + 'px';
+      f.querySelectorAll('font').forEach(inner => {
+        inner.removeAttribute('size');
+        inner.style.fontSize = '';
+      });
+    });
+  });
+
+  document.querySelectorAll('.format-bar [data-cmd]').forEach(button => {
+    button.addEventListener('mousedown', e => e.preventDefault());
+    button.addEventListener('click', () => run(button.dataset.cmd));
   });
 
   document.getElementById('insert-image').addEventListener('click', () => file.click());

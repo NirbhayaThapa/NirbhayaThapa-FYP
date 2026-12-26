@@ -102,11 +102,19 @@ $docIdJson = json_encode(
     <option>Arial</option><option>Georgia</option><option>Times New Roman</option>
     <option>Verdana</option><option>Courier New</option>
   </select>
-  <select id="font-size" aria-label="Font size">
-    <option value="">Size</option>
-    <option value="2">Small</option><option value="3">Normal</option><option value="4">Medium</option>
-    <option value="5">Large</option><option value="6">Extra large</option><option value="7">Huge</option>
-  </select>
+<select id="font-size" aria-label="Font size">
+  <option value="">Size</option>
+  <option value="5">5px</option><option value="8">8px</option><option value="10">10px</option>
+  <option value="11">11px</option><option value="12">12px</option><option value="14">14px</option>
+  <option value="16">16px</option><option value="18">18px</option><option value="24">24px</option>
+  <option value="30">30px</option><option value="36">36px</option><option value="48">48px</option>
+  <option value="60">60px</option><option value="72">72px</option>
+</select>
+<button type="button" data-cmd="bold" title="Bold"><b>B</b></button>
+<button type="button" data-cmd="italic" title="Italic"><i>I</i></button>
+<button type="button" data-cmd="underline" title="Underline"><u>U</u></button>
+<button type="button" data-cmd="subscript" title="Subscript">X<sub>2</sub></button>
+<button type="button" data-cmd="superscript" title="Superscript">X<sup>2</sup></button>
   <label class="color-pick">Colour <input type="color" id="font-color" value="#0f2547"></label>
   <button type="button" id="insert-image">Insert image</button>
   <input type="file" id="image-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
