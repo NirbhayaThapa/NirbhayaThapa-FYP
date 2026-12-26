@@ -649,3 +649,12 @@ body.home { background: #fff; }
 @media (max-width: 800px) {
     .hero { grid-template-columns: 1fr; }
 }
+.format-bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px;
+  padding: 10px 16px; background: #fff; border-bottom: 1px solid #d2e3fc;
+}
+.format-bar select { padding: 8px; border: 1px solid #d2e3fc; border-radius: 8px; font: inherit; }
+.color-pick { display: flex; align-items: center; gap: 6px; }
+.editor img { max-width: 100%; height: auto; }
+.editor a { text-decoration: underline; }

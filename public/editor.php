@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../includes/bootstrap.php';
 
@@ -97,7 +96,22 @@ $docIdJson = json_encode(
     </div>
 
 </header>
-
+<div class="format-bar">
+  <select id="font-family" aria-label="Font family">
+    <option value="">Font</option>
+    <option>Arial</option><option>Georgia</option><option>Times New Roman</option>
+    <option>Verdana</option><option>Courier New</option>
+  </select>
+  <select id="font-size" aria-label="Font size">
+    <option value="">Size</option>
+    <option value="2">Small</option><option value="3">Normal</option><option value="4">Medium</option>
+    <option value="5">Large</option><option value="6">Extra large</option><option value="7">Huge</option>
+  </select>
+  <label class="color-pick">Colour <input type="color" id="font-color" value="#0f2547"></label>
+  <button type="button" id="insert-image">Insert image</button>
+  <input type="file" id="image-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+  <button type="button" id="insert-link">Insert link</button>
+</div>
 <main class="editor-wrap">
 
     <div class="editor-tools">
@@ -154,6 +168,7 @@ window.INITIAL_DOC = <?= $documentJson ?>;
 <script src="assets/js/config.js"></script>
 <script src="assets/js/storage.js"></script>
 <script src="assets/js/editor.js"></script>
+<script src="assets/js/toolbar.js"></script>
 
 </body>
 </html>
