@@ -19,3 +19,9 @@ function require_csrf(): void {
  $v=$_SERVER['HTTP_X_CSRF_TOKEN']??'';
  if (!$v || !hash_equals(csrf_token(),$v)) json_response(['error'=>'Invalid CSRF token'],419);
 }
+function ws_token(int $docId): string {
+ $secret=trim((string)file_get_contents(__DIR__.'/../config/ws_secret.txt'));
+ if (strlen($secret)<32) throw new RuntimeException('WebSocket secret missing');
+ $data=$docId.'.'.(time()+3600);
+ return $data.'.'.hash_hmac('sha256',$data,$secret);
+}

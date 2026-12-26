@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
@@ -86,7 +85,7 @@ if ($method === 'POST') {
             json_response(['error' => 'Document not found'], 404);
         }
 
-        json_response(['document' => $saved]);
+        json_response(['document' => $saved, 'ws_token' => ws_token($id)]);
     }
 
     // Create new document
@@ -107,8 +106,7 @@ if ($method === 'POST') {
 
     $q->execute([$id, $uid]);
 
-    json_response(['document' => $q->fetch()], 201);
-}
+    json_response(['document' => $q->fetch(), 'ws_token' => ws_token($id)], 201);
 
 
 // DELETE: Delete a document
@@ -142,3 +140,4 @@ if ($method === 'DELETE') {
 
 // Unsupported method
 json_response(['error' => 'Method not allowed'], 405);
+}

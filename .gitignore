@@ -1,1 +1,6 @@
-config/config.php\n.venv/\n__pycache__/\n*.pyc\n.env\n
+config/config.php
+config/ws_secret.txt
+.venv/
+__pycache__/
+*.pyc
+.env
