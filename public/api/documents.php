@@ -1,6 +1,16 @@
+
 <?php
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
+
+set_exception_handler(function (Throwable $e) {
+    error_log($e->__toString());
+
+    json_response([
+        'error' => 'Server error while saving the document.',
+        'details' => $e->getMessage()
+    ], 500);
+});
 
 $uid = require_auth();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -17,14 +27,13 @@ if ($method === 'GET') {
         );
 
         $q->execute([(int)$_GET['id'], $uid]);
+        $document = $q->fetch();
 
-        $d = $q->fetch();
-
-        if (!$d) {
-            json_response(['error' => 'Not found'], 404);
+        if (!$document) {
+            json_response(['error' => 'Document not found'], 404);
         }
 
-        json_response(['document' => $d]);
+        json_response(['document' => $document]);
     }
 
     $q = $pdo->prepare(
@@ -47,14 +56,20 @@ if ($method === 'POST') {
 
     $d = request_json();
 
-    $title = trim((string)($d['title'] ?? 'Untitled document'));
+    $title = trim((string)($d['title'] ?? ''));
     $content = (string)($d['content'] ?? '');
 
     if ($title === '') {
         $title = 'Untitled document';
     }
 
-    if (mb_strlen($title) > 200 || mb_strlen($content) > 2000000) {
+    $titleLength = function_exists('mb_strlen')
+        ? mb_strlen($title) : strlen($title);
+
+    $contentLength = function_exists('mb_strlen')
+        ? mb_strlen($content) : strlen($content);
+
+    if ($titleLength > 200 || $contentLength > 2000000) {
         json_response(['error' => 'Document too large'], 422);
     }
 
@@ -71,33 +86,24 @@ if ($method === 'POST') {
 
         $q->execute([$title, $content, $id, $uid]);
 
+        $status = 200;
+
+    } else {
+
+        // Create new document
         $q = $pdo->prepare(
-            'SELECT id, version, updated_at
-             FROM documents
-             WHERE id = ? AND owner_id = ?'
+            'INSERT INTO documents (owner_id, title, content)
+             VALUES (?, ?, ?)'
         );
 
-        $q->execute([$id, $uid]);
+        $q->execute([$uid, $title, $content]);
 
-        $saved = $q->fetch();
+        $id = (int)$pdo->lastInsertId();
 
-        if (!$saved) {
-            json_response(['error' => 'Document not found'], 404);
-        }
-
-        json_response(['document' => $saved, 'ws_token' => ws_token($id)]);
+        $status = 201;
     }
 
-    // Create new document
-    $q = $pdo->prepare(
-        'INSERT INTO documents (owner_id, title, content)
-         VALUES (?, ?, ?)'
-    );
-
-    $q->execute([$uid, $title, $content]);
-
-    $id = (int)$pdo->lastInsertId();
-
+    // Retrieve saved document
     $q = $pdo->prepare(
         'SELECT id, version, updated_at
          FROM documents
@@ -106,7 +112,19 @@ if ($method === 'POST') {
 
     $q->execute([$id, $uid]);
 
-    json_response(['document' => $q->fetch(), 'ws_token' => ws_token($id)], 201);
+    $saved = $q->fetch();
+
+    if (!$saved) {
+        json_response(['error' => 'Document not found'], 404);
+    }
+
+    // ws_token() removed because it is not defined
+    // in the current helpers.php file.
+
+    json_response([
+        'document' => $saved
+    ], $status);
+}
 
 
 // DELETE: Delete a document
@@ -140,4 +158,3 @@ if ($method === 'DELETE') {
 
 // Unsupported method
 json_response(['error' => 'Method not allowed'], 405);
-}

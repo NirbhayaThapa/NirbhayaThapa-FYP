@@ -16,8 +16,25 @@ function csrf_token(): string {
  return $_SESSION['csrf_token'];
 }
 function require_csrf(): void {
- $v=$_SERVER['HTTP_X_CSRF_TOKEN']??'';
- if (!$v || !hash_equals(csrf_token(),$v)) json_response(['error'=>'Invalid CSRF token'],419);
+
+    $provided = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    $expected = $_SESSION['csrf_token'] ?? '';
+
+    if (
+        !is_string($provided) ||
+        !is_string($expected) ||
+        $provided === '' ||
+        $expected === '' ||
+        !hash_equals($expected, $provided)
+    ) {
+        json_response([
+            'error' => 'Invalid CSRF token',
+            'debug' => [
+                'header_received' => $provided !== '',
+                'session_token_exists' => $expected !== ''
+            ]
+        ], 419);
+    }
 }
 function ws_token(int $docId): string {
  $secret=trim((string)file_get_contents(__DIR__.'/../config/ws_secret.txt'));
