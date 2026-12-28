@@ -101,6 +101,7 @@ $docIdJson = json_encode(
     <option value="">Font</option>
     <option>Arial</option><option>Georgia</option><option>Times New Roman</option>
     <option>Verdana</option><option>Courier New</option>
+    <option>Nirmala UI</option><option>Mangal</option>
   </select>
 <select id="font-size" aria-label="Font size">
   <option value="">Size</option>
@@ -109,6 +110,7 @@ $docIdJson = json_encode(
   <option value="16">16px</option><option value="18">18px</option><option value="24">24px</option>
   <option value="30">30px</option><option value="36">36px</option><option value="48">48px</option>
   <option value="60">60px</option><option value="72">72px</option>
+
 </select>
 <button type="button" data-cmd="bold" title="Bold"><b>B</b></button>
 <button type="button" data-cmd="italic" title="Italic"><i>I</i></button>
@@ -119,6 +121,7 @@ $docIdJson = json_encode(
   <button type="button" id="insert-image">Insert image</button>
   <input type="file" id="image-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
   <button type="button" id="insert-link">Insert link</button>
+     <button type="button" id="nepali-toggle" aria-pressed="false">नेपाली: Off</button>
 </div>
 <main class="editor-wrap">
 
@@ -177,6 +180,7 @@ window.INITIAL_DOC = <?= $documentJson ?>;
 <script src="assets/js/storage.js"></script>
 <script src="assets/js/editor.js"></script>
 <script src="assets/js/toolbar.js"></script>
+<script src="assets/js/nepali.js?v=2"></script>
 
 </body>
 </html>

@@ -658,3 +658,4 @@ body.home { background: #fff; }
 .color-pick { display: flex; align-items: center; gap: 6px; }
 .editor img { max-width: 100%; height: auto; }
 .editor a { text-decoration: underline; }
+#nepali-toggle[aria-pressed="true"] { background: #0b57d0; color: #fff; }
