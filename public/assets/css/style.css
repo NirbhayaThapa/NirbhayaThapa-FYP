@@ -659,3 +659,6 @@ body.home { background: #fff; }
 .editor img { max-width: 100%; height: auto; }
 .editor a { text-decoration: underline; }
 #nepali-toggle[aria-pressed="true"] { background: #0b57d0; color: #fff; }
+#cite-dialog { border: 1px solid #d2e3fc; border-radius: 12px; width: min(420px, 90vw); }
+#cite-form label { display: block; margin-bottom: 10px; }
+#cite-form input, #cite-form select { display: block; width: 100%; box-sizing: border-box; padding: 8px; }

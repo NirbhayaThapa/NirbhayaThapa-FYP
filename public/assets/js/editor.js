@@ -13,6 +13,8 @@ function clean(html) {
   const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
   const ok = ['B','I','U','S','STRONG','EM','BR','DIV','P','SPAN','UL','OL','LI','H1','H2','H3','BLOCKQUOTE','FONT','A','IMG','SUB','SUP'];
   const rules = {
+    SPAN: { 'data-ref': /^[A-Za-z0-9%\-_.!~*'()]+$/, contenteditable: /^false$/ },
+    DIV: { 'data-bib': /^1$/, contenteditable: /^false$/ },
     FONT: { face: /^[\w\s,"'-]+$/, size: /^[1-7]$/, color: /^(#[0-9a-f]{6}|rgb\([\d, ]+\))$/i, style: /^font-size:\s*\d{1,2}px;?$/ },
     A: { href: /^(https?:|mailto:)/i },
     IMG: { src: /^data:image\/(png|jpeg|gif|webp);base64,[a-z0-9+\/=]+$/i }

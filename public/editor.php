@@ -122,7 +122,20 @@ $docIdJson = json_encode(
   <input type="file" id="image-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
   <button type="button" id="insert-link">Insert link</button>
      <button type="button" id="nepali-toggle" aria-pressed="false">नेपाली: Off</button>
+     <button type="button" id="cite-button">Cite</button>
 </div>
+<dialog id="cite-dialog">
+  <form method="dialog" id="cite-form">
+    <h3>Add citation</h3>
+    <label>Reuse a source <select id="cite-existing"><option value="">New source</option></select></label>
+    <label>Authors <input name="authors" placeholder="Thapa, N.; Rai, S." required></label>
+    <label>Year <input name="year" placeholder="2025" required></label>
+    <label>Title <input name="title" required></label>
+    <label>Journal or publisher <input name="source"></label>
+    <label>URL <input name="url" type="url"></label>
+    <div><button type="submit">Insert</button> <button type="button" id="cite-cancel">Cancel</button></div>
+  </form>
+</dialog>
 <main class="editor-wrap">
 
     <div class="editor-tools">
@@ -181,6 +194,6 @@ window.INITIAL_DOC = <?= $documentJson ?>;
 <script src="assets/js/editor.js"></script>
 <script src="assets/js/toolbar.js"></script>
 <script src="assets/js/nepali.js?v=2"></script>
-
+<script src="assets/js/citations.js?v=1"></script>
 </body>
 </html>
