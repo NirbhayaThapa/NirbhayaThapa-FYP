@@ -662,3 +662,6 @@ body.home { background: #fff; }
 #cite-dialog { border: 1px solid #d2e3fc; border-radius: 12px; width: min(420px, 90vw); }
 #cite-form label { display: block; margin-bottom: 10px; }
 #cite-form input, #cite-form select { display: block; width: 100%; box-sizing: border-box; padding: 8px; }
+#share-dialog { border: 1px solid #d2e3fc; border-radius: 12px; width: min(460px, 90vw); }
+#share-dialog input, #share-dialog select { padding: 8px; margin: 4px 0; }
+#link-output { width: 100%; box-sizing: border-box; }

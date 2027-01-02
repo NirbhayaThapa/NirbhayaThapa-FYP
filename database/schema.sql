@@ -18,3 +18,10 @@ CREATE TABLE IF NOT EXISTS documents (
  CONSTRAINT fk_documents_owner FOREIGN KEY(owner_id) REFERENCES users(id) ON DELETE CASCADE,
  INDEX idx_owner_updated(owner_id,updated_at)
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS document_shares (
+  document_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (document_id, user_id),
+  FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

@@ -36,9 +36,20 @@ function require_csrf(): void {
         ], 419);
     }
 }
-function ws_token(int $docId): string {
+function doc_role(PDO $pdo, int $docId, int $uid): ?string {
+ $q=$pdo->prepare("SELECT CASE WHEN d.owner_id=u.id THEN 'owner' ELSE a.role END AS role FROM documents d JOIN users u ON u.id=? LEFT JOIN document_access a ON a.document_id=d.id AND a.email=u.email WHERE d.id=?");
+ $q->execute([$uid,$docId]);
+ $row=$q->fetch();
+ return $row['role'] ?? null;
+}
+function ws_token(int $docId, string $role): string {
  $secret=trim((string)file_get_contents(__DIR__.'/../config/ws_secret.txt'));
  if (strlen($secret)<32) throw new RuntimeException('WebSocket secret missing');
- $data=$docId.'.'.(time()+3600);
+ $data=$docId.'.'.$role.'.'.(time()+3600);
  return $data.'.'.hash_hmac('sha256',$data,$secret);
+}
+function link_signature(int $docId): string {
+ $secret=trim((string)file_get_contents(__DIR__.'/../config/ws_secret.txt'));
+ if (strlen($secret)<32) throw new RuntimeException('Secret missing');
+ return hash_hmac('sha256','link.'.$docId,$secret);
 }

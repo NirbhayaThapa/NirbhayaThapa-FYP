@@ -76,6 +76,27 @@ async function sync() {
   }
 }
 
+function showRemote(html) {
+  const s = getSelection();
+  let pos = null;
+  if (document.activeElement === editor && s.rangeCount) {
+    const r = document.createRange();
+    r.selectNodeContents(editor);
+    r.setEnd(s.anchorNode, s.anchorOffset);
+    pos = r.toString().length;
+  }
+  editor.innerHTML = html;
+  if (pos === null) return;
+  const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (pos <= node.length) return s.collapse(node, pos);
+    pos -= node.length;
+  }
+  s.selectAllChildren(editor);
+  s.collapseToEnd();
+}
+
 function connect() {
   if (!id || !navigator.onLine) { collab.textContent = 'Live updates available after online save.'; return; }
   try {

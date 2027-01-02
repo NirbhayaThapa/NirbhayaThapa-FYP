@@ -1,1 +1,1 @@
-window.APP_CONFIG={API_BASE:'api',REALTIME_WS_URL:'ws://127.0.0.1:8001'};
+window.APP_CONFIG={API_BASE:'api',REALTIME_WS_URL:'ws://'+location.hostname+':8001'};

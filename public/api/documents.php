@@ -1,160 +1,60 @@
-
 <?php
-
 require_once __DIR__ . '/../../includes/bootstrap.php';
-
-set_exception_handler(function (Throwable $e) {
-    error_log($e->__toString());
-
-    json_response([
-        'error' => 'Server error while saving the document.',
-        'details' => $e->getMessage()
-    ], 500);
-});
 
 $uid = require_auth();
 $method = $_SERVER['REQUEST_METHOD'];
+$access = '(owner_id = ? OR id IN (SELECT a.document_id FROM document_access a JOIN users u ON u.email = a.email WHERE u.id = ?))';
 
-// GET: Retrieve documents
 if ($method === 'GET') {
-
     if (isset($_GET['id'])) {
-
-        $q = $pdo->prepare(
-            'SELECT id, title, content, version, updated_at
-             FROM documents
-             WHERE id = ? AND owner_id = ?'
-        );
-
-        $q->execute([(int)$_GET['id'], $uid]);
-        $document = $q->fetch();
-
-        if (!$document) {
-            json_response(['error' => 'Document not found'], 404);
-        }
-
-        json_response(['document' => $document]);
+        $q = $pdo->prepare("SELECT id, title, content, version, updated_at FROM documents WHERE id = ? AND $access");
+        $q->execute([(int)$_GET['id'], $uid, $uid]);
+        $d = $q->fetch();
+        if (!$d) json_response(['error' => 'Not found'], 404);
+        json_response(['document' => $d]);
     }
-
-    $q = $pdo->prepare(
-        'SELECT id, title, version, updated_at
-         FROM documents
-         WHERE owner_id = ?
-         ORDER BY updated_at DESC'
-    );
-
-    $q->execute([$uid]);
-
+    $q = $pdo->prepare("SELECT id, title, version, updated_at, (owner_id = ?) AS is_owner FROM documents WHERE $access ORDER BY updated_at DESC");
+    $q->execute([$uid, $uid, $uid]);
     json_response(['documents' => $q->fetchAll()]);
 }
 
-
-// POST: Create or update documents
 if ($method === 'POST') {
-
     require_csrf();
-
     $d = request_json();
-
-    $title = trim((string)($d['title'] ?? ''));
+    $title = trim((string)($d['title'] ?? '')) ?: 'Untitled document';
     $content = (string)($d['content'] ?? '');
-
-    if ($title === '') {
-        $title = 'Untitled document';
-    }
-
-    $titleLength = function_exists('mb_strlen')
-        ? mb_strlen($title) : strlen($title);
-
-    $contentLength = function_exists('mb_strlen')
-        ? mb_strlen($content) : strlen($content);
-
-    if ($titleLength > 200 || $contentLength > 2000000) {
+    if (mb_strlen($title) > 200 || mb_strlen($content) > 2000000) {
         json_response(['error' => 'Document too large'], 422);
     }
 
-    // Update existing document
+    $status = 200;
     if (!empty($d['id'])) {
-
         $id = (int)$d['id'];
+        $role = doc_role($pdo, $id, $uid);
+        if (!$role) json_response(['error' => 'Document not found'], 404);
+        if ($role === 'viewer') json_response(['error' => 'You have view-only access'], 403);
 
-        $q = $pdo->prepare(
-            'UPDATE documents
-             SET title = ?, content = ?, version = version + 1
-             WHERE id = ? AND owner_id = ?'
-        );
-
-        $q->execute([$title, $content, $id, $uid]);
-
-        $status = 200;
-
+        $q = $pdo->prepare('UPDATE documents SET title = ?, content = ?, version = version + 1 WHERE id = ?');
+        $q->execute([$title, $content, $id]);
     } else {
-
-        // Create new document
-        $q = $pdo->prepare(
-            'INSERT INTO documents (owner_id, title, content)
-             VALUES (?, ?, ?)'
-        );
-
+        $q = $pdo->prepare('INSERT INTO documents (owner_id, title, content) VALUES (?, ?, ?)');
         $q->execute([$uid, $title, $content]);
-
         $id = (int)$pdo->lastInsertId();
-
+        $role = 'owner';
         $status = 201;
     }
 
-    // Retrieve saved document
-    $q = $pdo->prepare(
-        'SELECT id, version, updated_at
-         FROM documents
-         WHERE id = ? AND owner_id = ?'
-    );
-
-    $q->execute([$id, $uid]);
-
-    $saved = $q->fetch();
-
-    if (!$saved) {
-        json_response(['error' => 'Document not found'], 404);
-    }
-
-    // ws_token() removed because it is not defined
-    // in the current helpers.php file.
-
-    json_response([
-        'document' => $saved
-    ], $status);
+    $q = $pdo->prepare('SELECT id, version, updated_at FROM documents WHERE id = ?');
+    $q->execute([$id]);
+    json_response(['document' => $q->fetch(), 'ws_token' => ws_token($id, $role)], $status);
 }
 
-
-// DELETE: Delete a document
 if ($method === 'DELETE') {
-
     require_csrf();
-
-    $id = (int)($_GET['id'] ?? 0);
-
-    if ($id <= 0) {
-        json_response(['error' => 'Invalid document ID'], 400);
-    }
-
-    $q = $pdo->prepare(
-        'DELETE FROM documents
-         WHERE id = ? AND owner_id = ?'
-    );
-
-    $q->execute([$id, $uid]);
-
-    if ($q->rowCount() === 0) {
-        json_response(['error' => 'Document not found'], 404);
-    }
-
-    json_response([
-        'success' => true,
-        'message' => 'Document deleted successfully.'
-    ]);
+    $q = $pdo->prepare('DELETE FROM documents WHERE id = ? AND owner_id = ?');
+    $q->execute([(int)($_GET['id'] ?? 0), $uid]);
+    if ($q->rowCount() === 0) json_response(['error' => 'Document not found'], 404);
+    json_response(['success' => true]);
 }
 
-
-// Unsupported method
 json_response(['error' => 'Method not allowed'], 405);

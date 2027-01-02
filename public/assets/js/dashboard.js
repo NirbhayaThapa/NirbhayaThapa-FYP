@@ -1,4 +1,3 @@
-
 (() => {
     const list = document.getElementById('document-list');
     const banner = document.getElementById('offline-banner');
@@ -309,7 +308,7 @@
                 card.append(a);
 
                 // Add Delete button to server documents only.
-                if (d.serverDocument) {
+                if (d.serverDocument && Number(d.is_owner)) {
 
                     const deleteButton =
                         document.createElement('button');
